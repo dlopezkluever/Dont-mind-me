@@ -1,0 +1,23 @@
+{
+  "name": "@convofi/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json",
+    "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
+    "prisma:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "prisma:reset": "prisma migrate reset --schema=prisma/schema.prisma",
+    "seed": "ts-node src/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.15.1"
+  },
+  "devDependencies": {
+    "prisma": "^5.15.1",
+    "typescript": "^5.4.0",
+    "ts-node": "^10.9.0"
+  }
+} 

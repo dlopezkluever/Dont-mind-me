@@ -1,0 +1,30 @@
+{
+  "name": "convofi-backend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Convofi backend monorepo (API, workers, generated SDK)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm run -ws build",
+    "dev:api": "npm --workspace @convofi/api run start:dev",
+    "openapi": "npm --workspace @convofi/api run openapi",
+    "sdk:generate": "npx openapi-typescript-codegen --input apps/api/openapi.json --output packages/api-sdk --client fetch --useOptions --useUnionTypes --name ConvofiApiClient",
+    "sdk": "npm run openapi && npm run sdk:generate",
+    "test": "echo 'TODO: add tests' && exit 0"
+  },
+  "devDependencies": {
+    "openapi-typescript-codegen": "^0.29.0",
+    "rimraf": "^5.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+} 

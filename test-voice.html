@@ -1,0 +1,156 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Twilio Voice SDK Test</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 2rem; }
+      .row { margin-bottom: 1rem; }
+      input, button { font-size: 16px; padding: 0.5rem; }
+      #logs { white-space: pre-wrap; background: #f8f8f8; padding: 1rem; border-radius: 6px; max-height: 240px; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Twilio Voice SDK Test</h1>
+    <div class="row">
+      <label>
+        Access Token
+        <input id="token" type="text" size="80" placeholder="Paste token from /v1/voice/token" />
+      </label>
+    </div>
+    <div class="row">
+      <button id="init">Initialize Device</button>
+      <span id="status"></span>
+    </div>
+    <div class="row">
+      <label>
+        To (E.164)
+        <input id="to" type="text" size="20" placeholder="+15551234567" />
+      </label>
+      <button id="call">Call</button>
+      <button id="hangup">Hang Up</button>
+    </div>
+
+    <h3>Logs</h3>
+    <div id="logs"></div>
+
+    <!-- Twilio SDK will be loaded dynamically below -->
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const log = (...args) => { const s = args.map(a => typeof a === 'string' ? a : JSON.stringify(a, Object.getOwnPropertyNames(a))).join(' '); $("logs").textContent += s + "\n"; console.log(...args); };
+
+      // Capture uncaught errors and promise rejections
+      window.onerror = (msg, src, line, col, err) => {
+        log('window.onerror:', msg, src + ':' + line + ':' + col, err && (err.stack || err.message || String(err)));
+      };
+      window.onunhandledrejection = (ev) => {
+        log('onunhandledrejection:', ev.reason && (ev.reason.stack || ev.reason.message || String(ev.reason)));
+      };
+
+      // Dynamically load Twilio SDK from multiple CDNs for compatibility
+      const sdkCandidates = [
+        'https://sdk.twilio.com/js/client/v2/twilio.min.js', // Client v2 (Device.create)
+        'https://media.twiliocdn.com/sdk/js/client/v1.13/twilio.min.js', // Client v1 (Device.setup)
+        'https://media.twiliocdn.com/sdk/js/voice/releases/2.7.3/twilio-voice.min.js', // Voice SDK v2 (new Device())
+      ];
+      function loadScriptSequential(urls) {
+        return new Promise((resolve, reject) => {
+          const tryNext = (i) => {
+            if (i >= urls.length) return reject(new Error('Failed to load Twilio SDK from all sources'));
+            const url = urls[i];
+            log('Loading SDK:', url);
+            const s = document.createElement('script');
+            s.src = url;
+            s.async = true;
+            s.onload = () => resolve(url);
+            s.onerror = () => { log('Failed to load', url); tryNext(i + 1); };
+            document.head.appendChild(s);
+          };
+          tryNext(0);
+        });
+      }
+
+      // Validate SDK presence on load (after dynamic load)
+      document.addEventListener('DOMContentLoaded', async () => {
+        try {
+          const loadedFrom = await loadScriptSequential(sdkCandidates);
+          log('SDK loaded from:', loadedFrom);
+          log('SDK check:', 'Twilio:', typeof window.Twilio, 'Device:', window.Twilio && typeof window.Twilio.Device, 'Device.create:', window.Twilio && window.Twilio.Device && typeof window.Twilio.Device.create);
+        } catch (e) {
+          log('SDK load error:', e && (e.stack || e.message || String(e)));
+          alert('Could not load Twilio SDK. Check your network/CSP and try again.');
+        }
+      });
+
+      let device = null;
+      let currentConnection = null;
+
+      $("init").onclick = async () => {
+        try {
+          const token = $("token").value.trim();
+          if (!token) { alert('Paste an access token first'); return; }
+          $("status").textContent = 'Initializing…';
+
+          const hasV2 = !!(window.Twilio && Twilio.Device && typeof Twilio.Device.create === 'function');
+          const hasV1 = !!(window.Twilio && Twilio.Device && typeof Twilio.Device.setup === 'function');
+
+          if (hasV2) {
+            log('Using Twilio Client v2');
+            device = await Twilio.Device.create(token, { logLevel: 1 });
+            device.on('ready', () => { log('Device ready'); $("status").textContent = 'Ready'; });
+            device.on('error', (e) => { log('Device error', e && (e.stack || e.message || JSON.stringify(e))); $("status").textContent = 'Error'; });
+            device.on('incoming', (conn) => { log('Incoming call', conn.parameters); });
+            device.on('connect', (conn) => { log('Connected', conn.parameters); currentConnection = conn; });
+            device.on('disconnect', () => { log('Disconnected'); currentConnection = null; });
+            try {
+              log('Requesting microphone permission…');
+              await device.audio.requestPermission();
+              log('Microphone permission granted');
+            } catch (permErr) { log('Mic permission error', permErr); }
+          } else if (hasV1) {
+            log('Using Twilio Client v1');
+            Twilio.Device.setup(token, { debug: true });
+            Twilio.Device.on('ready', () => { log('Device ready'); $("status").textContent = 'Ready'; });
+            Twilio.Device.on('error', (e) => { log('Device error', e && (e.stack || e.message || JSON.stringify(e))); $("status").textContent = 'Error'; });
+            Twilio.Device.on('connect', (conn) => { log('Connected', conn.parameters); currentConnection = conn; });
+            Twilio.Device.on('disconnect', () => { log('Disconnected'); currentConnection = null; });
+          } else {
+            throw new Error('Twilio SDK not loaded or unsupported version.');
+          }
+        } catch (e) {
+          const detail = (e && (e.stack || e.message)) || String(e);
+          log('Init error:', detail);
+          alert('Initialization failed: ' + detail);
+        }
+      };
+
+      $("call").onclick = async () => {
+        try {
+          const to = $("to").value.trim();
+          if (!/^\+[1-9]\d{7,19}$/.test(to)) { alert('Enter a valid E.164 number (e.g., +15551234567)'); return; }
+          log('Placing call to', to);
+
+          if (window.Twilio && Twilio.Device && typeof Twilio.Device.connect === 'function') {
+            currentConnection = Twilio.Device.connect({ To: to });
+          } else if (device && typeof device.connect === 'function') {
+            currentConnection = await device.connect({ To: to });
+          } else {
+            alert('Initialize the device first');
+            return;
+          }
+        } catch (e) {
+          log('Connect error', e && (e.stack || e.message || JSON.stringify(e)));
+        }
+      };
+
+      $("hangup").onclick = () => {
+        try {
+          if (currentConnection) { currentConnection.disconnect(); }
+          else if (device) { device.disconnectAll(); }
+        } catch (e) { log('Hangup error', e); }
+      };
+    </script>
+  </body>
+</html>
+

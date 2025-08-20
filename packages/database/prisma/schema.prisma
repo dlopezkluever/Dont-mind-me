@@ -1,0 +1,471 @@
+model Location {
+  id             String   @id @default(uuid())
+  organizationId String
+  name           String
+  isPrimary      Boolean  @default(false)
+  phoneNumber    String?
+  addressLine1   String
+  addressLine2   String?
+  city           String
+  state          String
+  postalCode     String
+  country        String   @default("US")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  channels     Channel[]
+  invites      Invite[]
+
+  @@index([organizationId, isPrimary])
+}
+
+model Integration {
+  id             String   @id @default(uuid())
+  organizationId String
+  provider       String
+  accountId      String?
+  status         String   @default("connected")
+  metadata       Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, provider])
+}
+
+// datasource and generator
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum Direction {
+  INBOUND
+  OUTBOUND
+}
+
+enum CallState {
+  queued
+  ringing
+  in_progress
+  completed
+  missed
+  failed
+}
+
+// Core multi-tenant entities
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  status    String   @default("active")
+  industry  String?
+  businessType String?
+  description String?
+  website   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users               OrganizationUser[]
+  contacts            Contact[]
+  channels            Channel[]
+  messages            Message[]
+  calls               Call[]
+  reviews             Review[]
+  voicemails          Voicemail[]
+  webhookEvents       WebhookEvent[]
+  eventOutbox         EventOutbox[]
+  billingCustomer     BillingCustomer?
+  billingSubscription BillingSubscription?
+  billingInvoices     BillingInvoice[]
+  usageDaily          UsageDaily[]
+  usageEvents         UsageEvent[]
+  erasureRequests     ErasureRequest[]
+  idempotencyKeys     IdempotencyKey[]
+  invites             Invite[]
+  locations           Location[]
+  integrations        Integration[]
+}
+
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  cognitoSub String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  orgs             OrganizationUser[]
+  claimedCalls     Call[]             @relation("CallClaimedBy")
+  answeredCalls    Call[]             @relation("CallAnsweredBy")
+  erasureRequests  ErasureRequest[]
+}
+
+model OrganizationUser {
+  organizationId String
+  userId         String
+  role           String
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@id([organizationId, userId])
+}
+
+model Contact {
+  id             String   @id @default(uuid())
+  organizationId String
+  name           String?
+  phone          String?
+  email          String?
+  socialHandle   String?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  messages     Message[]
+  calls        Call[]
+  reviews      Review[]
+  voicemails   Voicemail[]
+
+  @@index([organizationId, createdAt])
+  @@unique([organizationId, id])
+  @@unique([organizationId, phone])
+  @@unique([organizationId, email])
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  organizationId String
+  contactId      String
+  channelId      String?
+  source         String
+  direction      Direction
+  text           String?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  contact      Contact      @relation(fields: [organizationId, contactId], references: [organizationId, id])
+  channel      Channel?     @relation(fields: [organizationId, channelId], references: [organizationId, id])
+  attachments  Attachment[]
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, contactId, createdAt])
+}
+
+model Call {
+  id                String     @id @default(uuid())
+  organizationId    String
+  contactId         String
+  channelId         String?
+  fromNumber        String?
+  toNumber          String?
+  direction         Direction
+  state             CallState  @default(queued)
+  queue             String?     // e.g., org-{orgId}-voice
+  durationSec       Int?
+  recordingUrl      String?
+  transcription     String?
+  externalId        String?     // Twilio CallSid
+  claimedByUserId   String?
+  claimedAt         DateTime?
+  answeredByUserId  String?
+  answeredAt        DateTime?
+  bridgedAt         DateTime?
+  endedAt           DateTime?
+  metadata          Json?
+  createdAt         DateTime   @default(now())
+
+  organization      Organization @relation(fields: [organizationId], references: [id])
+  contact           Contact      @relation(fields: [organizationId, contactId], references: [organizationId, id])
+  channel           Channel?     @relation(fields: [organizationId, channelId], references: [organizationId, id])
+  claimedByUser     User?        @relation("CallClaimedBy", fields: [claimedByUserId], references: [id])
+  answeredByUser    User?        @relation("CallAnsweredBy", fields: [answeredByUserId], references: [id])
+  voicemails        Voicemail[]
+
+  @@unique([organizationId, externalId])
+  @@index([organizationId, state, createdAt])
+  @@index([organizationId, contactId, createdAt])
+}
+
+model Review {
+  id             String   @id @default(uuid())
+  organizationId String
+  contactId      String?
+  source         String   // google|yelp|facebook|etc
+  stars          Int      // 1-5
+  message        String?
+  reply          String?
+  externalId     String   // Platform-specific review ID
+  metadata       Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  contact      Contact?     @relation(fields: [organizationId, contactId], references: [organizationId, id])
+
+  @@unique([organizationId, source, externalId])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, stars, createdAt])
+}
+
+model Attachment {
+  id        String  @id @default(uuid())
+  messageId String
+  url       String  // S3 URL or external URL
+  mimeType  String
+  sizeBytes Int?
+  filename  String?
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+}
+
+model WebhookEvent {
+  id             String    @id @default(uuid())
+  organizationId String
+  provider       String    // twilio|stripe|facebook|etc
+  eventType      String    // call.status|message.received|invoice.paid|etc
+  externalId     String?   // Provider's unique ID for this event
+  payload        Json      // Raw webhook payload
+  receivedAt     DateTime  @default(now())
+  processedAt    DateTime?
+  status         String    @default("pending") // pending|processing|processed|failed
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, provider, externalId])
+  @@index([organizationId, status, receivedAt])
+  @@index([organizationId, provider, eventType])
+}
+
+model EventOutbox {
+  id            String    @id @default(uuid())
+  organizationId String
+  aggregateType String    // contact|call|message|etc
+  aggregateId   String    // ID of the domain entity
+  eventType     String    // contact.created|call.completed|etc
+  payload       Json
+  status        String    @default("pending") // pending|sent|failed
+  dedupeKey     String    // For idempotency
+  createdAt     DateTime  @default(now())
+  sentAt        DateTime?
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, dedupeKey])
+  @@index([organizationId, status, nextAttemptAt])
+  @@index([organizationId, aggregateType, aggregateId])
+}
+
+// Billing models
+model Plan {
+  id                      String @id @default(uuid())
+  name                    String
+  stripePriceId           String @unique
+  includedSms             Int    @default(1500)
+  includedCallSeconds     Int    @default(90000) // 1,500 minutes
+  numbersIncluded         Int    @default(1)
+  locationsIncluded       Int    @default(1)
+  overageSmsCents         Int    @default(9)     // $0.009
+  overageCallMinuteCents  Int    @default(18)    // $0.018
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  subscriptions BillingSubscription[]
+}
+
+model BillingCustomer {
+  organizationId     String @id
+  stripeCustomerId   String @unique
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+}
+
+model BillingSubscription {
+  organizationId          String    @id
+  stripeSubscriptionId    String    @unique
+  planId                  String?
+  status                  String    // trialing|active|past_due|canceled|incomplete
+  currentPeriodStart      DateTime
+  currentPeriodEnd        DateTime
+  cancelAt                DateTime?
+  canceledAt              DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  plan         Plan?        @relation(fields: [planId], references: [id])
+
+  @@index([organizationId])
+}
+
+model BillingInvoice {
+  stripeInvoiceId  String   @id
+  organizationId   String
+  amountDueCents   Int
+  status          String   // draft|open|paid|void|uncollectible
+  periodStart     DateTime
+  periodEnd       DateTime
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, periodStart])
+}
+
+model UsageDaily {
+  organizationId      String   @map("organization_id")
+  day                 DateTime @map("day") @db.Date
+  smsCount            Int      @default(0)
+  callSeconds         Int      @default(0)
+  reportedToStripeAt  DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@id([organizationId, day])
+  @@index([organizationId, day])
+}
+
+model UsageEvent {
+  id             String   @id @default(uuid())
+  organizationId String
+  meter          String   // sms_unit|call_minute
+  amount         Int      // units for sms, seconds for call
+  eventKey       String   @unique // e.g., messageSid or callSid-leg
+  occurredAt     DateTime
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, occurredAt])
+}
+
+// Voicemail and erasure models
+model Voicemail {
+  id             String   @id @default(uuid())
+  organizationId String
+  callId         String?
+  contactId      String?
+  channelId      String?
+  recordingUrl   String   // S3 URL (pre-signed at access time)
+  transcription  String?
+  durationSec    Int?
+  isListened     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  call         Call?        @relation(fields: [callId], references: [id])
+  contact      Contact?     @relation(fields: [organizationId, contactId], references: [organizationId, id])
+  channel      Channel?     @relation(fields: [organizationId, channelId], references: [organizationId, id])
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, isListened, createdAt])
+}
+
+model ErasureRequest {
+  id                String    @id @default(uuid())
+  organizationId    String
+  subjectType       String    // contact|organization
+  subjectId         String
+  status            String    @default("queued") // queued|processing|completed|canceled|failed
+  requestedByUserId String
+  graceUntil        DateTime?
+  createdAt         DateTime  @default(now())
+  processedAt       DateTime?
+
+  organization  Organization   @relation(fields: [organizationId], references: [id])
+  requestedBy   User           @relation(fields: [requestedByUserId], references: [id])
+  erasureEvents ErasureEvent[]
+
+  @@index([organizationId, status, createdAt])
+}
+
+model ErasureEvent {
+  id                String   @id @default(uuid())
+  erasureRequestId  String
+  entity            String   // table name
+  entityId          String?
+  action            String   // redacted|deleted
+  info              Json?
+  createdAt         DateTime @default(now())
+
+  erasureRequest ErasureRequest @relation(fields: [erasureRequestId], references: [id])
+
+  @@index([erasureRequestId])
+}
+
+model IdempotencyKey {
+  id             String   @id @default(uuid())
+  organizationId String
+  key            String
+  requestHash    String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, key], name: "organizationId_key")
+  @@index([organizationId, createdAt])
+}
+
+// Organization invites for membership
+model Invite {
+  id             String   @id @default(uuid())
+  organizationId String
+  email          String
+  role           String   @default("member")
+  token          String   @unique
+  status         String   @default("pending") // pending|accepted|canceled|expired
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  acceptedAt     DateTime?
+  canceledAt     DateTime?
+  fullName       String?
+  locationId     String?
+
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  location       Location?    @relation(fields: [locationId], references: [id])
+
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, email])
+}
+
+model Channel {
+  id             String   @id @default(uuid())
+  organizationId String
+  type           String   // sms|voice|fb|ig
+  externalId     String   // E.164 phone number or platform page ID
+  credentialsRef String?  // Reference to credentials in Parameter Store/Secrets Manager
+  label          String?
+  locationId     String?
+  status         String   @default("active")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  location     Location?    @relation(fields: [locationId], references: [id])
+  messages     Message[]
+  calls        Call[]
+  voicemails   Voicemail[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, type, externalId])
+  @@index([organizationId, type])
+  @@index([organizationId, locationId])
+}

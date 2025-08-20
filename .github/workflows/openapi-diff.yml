@@ -1,0 +1,72 @@
+name: OpenAPI Breaking Change Check
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  openapi-diff:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout HEAD
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate HEAD OpenAPI spec
+        run: npm run openapi
+
+      - name: Save HEAD OpenAPI spec
+        run: cp apps/api/openapi.json openapi.head.json || cp apps/openapi.json openapi.head.json
+
+      - name: Fetch base branch
+        run: git fetch origin ${{ github.base_ref }} --depth=1
+
+      - name: Extract BASE OpenAPI spec
+        run: |
+          git show origin/${{ github.base_ref }}:apps/api/openapi.json > openapi.base.json || echo '{}' > openapi.base.json
+
+      - name: Compare OpenAPI specs
+        id: diff
+        run: |
+          # Run diff and produce a JSON report compatible with jq
+          npx -y openapi-diff openapi.base.json openapi.head.json > openapi-diff-raw.txt
+          # openapi-diff prints a human line before JSON; strip it to keep JSON only
+          awk 'NR>1' openapi-diff-raw.txt > openapi-diff-result.json || cp openapi-diff-raw.txt openapi-diff-result.json
+          # Ensure jq is available (typically present on ubuntu-latest, but install if missing)
+          if ! command -v jq >/dev/null 2>&1; then sudo apt-get update && sudo apt-get install -y jq; fi
+          # Check for breaking changes
+          if jq -e '.breakingDifferencesFound == true' openapi-diff-result.json > /dev/null; then
+            echo 'breaking=true' >> $GITHUB_OUTPUT
+          else
+            echo 'breaking=false' >> $GITHUB_OUTPUT
+          fi
+
+      - name: Show breaking changes details
+        if: steps.diff.outputs.breaking == 'true'
+        run: |
+          echo 'Breaking changes detected:'
+          jq '.breakingDifferences' openapi-diff-result.json
+
+      - name: Upload diff artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-diff-result
+          path: openapi-diff-result.json
+
+      - name: Fail on breaking changes
+        if: steps.diff.outputs.breaking == 'true'
+        run: |
+          echo 'Breaking changes detected - failing job'
+          exit 1

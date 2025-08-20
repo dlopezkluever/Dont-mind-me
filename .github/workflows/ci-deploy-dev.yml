@@ -1,0 +1,169 @@
+name: CI Deploy Dev
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: us-west-1
+      COGNITO_ISSUER: ${{ secrets.COGNITO_ISSUER_DEV }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN_DEV }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Login to Amazon ECR (retry)
+        env:
+          AWS_REGION: ${{ env.AWS_REGION }}
+        run: |
+          set -euo pipefail
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+          for i in 1 2 3 4 5; do
+            if aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"; then
+              echo "Logged into $REGISTRY"
+              exit 0
+            fi
+            S=$((i*5))
+            echo "ECR login failed, retrying in ${S}s..."
+            sleep "$S"
+          done
+          echo "ECR login failed after retries" 1>&2
+          exit 1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        working-directory: infra/dev
+        run: terraform init -reconfigure
+
+      # Removed dev VPC overrides; app layer now consumes VPC from network remote state
+
+      - name: Terraform Plan
+        working-directory: infra/dev
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+          COGNITO_ISSUER: ${{ env.COGNITO_ISSUER }}
+        run: terraform plan -no-color -out=tfplan -var="image_tag=${IMAGE_TAG}" -var="cognito_issuer=${COGNITO_ISSUER}"
+
+      - name: Show Plan (first 400 lines)
+        working-directory: infra/dev
+        run: terraform show -no-color tfplan | sed -n '1,400p'
+
+      - name: Terraform Apply
+        working-directory: infra/dev
+        env:
+          COGNITO_ISSUER: ${{ env.COGNITO_ISSUER }}
+        run: terraform apply -auto-approve tfplan
+
+      - name: Run DB migrations in ECS (Fargate)
+        env:
+          AWS_REGION: ${{ env.AWS_REGION }}
+        run: |
+          set -euo pipefail
+          # Run prisma migrate deploy inside VPC using the db-job task definition
+          aws ecs run-task \
+            --region $AWS_REGION \
+            --cluster convofi-dev-cluster \
+            --launch-type FARGATE \
+            --task-definition convofi-dev-db-seed \
+            --network-configuration 'awsvpcConfiguration={subnets=["subnet-0de0c96d1a87b71a2","subnet-0e5beb690644065ac"],securityGroups=["sg-0952f70fd33968504"],assignPublicIp=DISABLED}' \
+            --overrides '{
+              "containerOverrides": [{
+                "name": "db-job",
+                "command": ["npx","prisma","migrate","deploy","--schema","packages/database/prisma/schema.prisma"]
+              }]
+            }' \
+            --count 1 | jq -r .tasks[0].taskArn
+
+      - name: Build and push API image
+        run: |
+          set -euo pipefail
+          export DOCKER_CLIENT_TIMEOUT=300
+          export COMPOSE_HTTP_TIMEOUT=300
+          REPO_NAME="${{ vars.ECR_API_REPO }}"; if [ -z "$REPO_NAME" ]; then REPO_NAME="convofi/dev/api"; fi
+          REPO_URI=$(aws ecr describe-repositories --repository-names "$REPO_NAME" --query 'repositories[0].repositoryUri' --output text)
+          TAG=${GITHUB_SHA}
+          if aws ecr describe-images --repository-name "$REPO_NAME" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "Image $REPO_URI:$TAG already exists in ECR, skipping build/push."
+          else
+            echo "Building $REPO_URI:$TAG"
+            docker build -t $REPO_URI:$TAG -f apps/api/Dockerfile .
+            echo "Pushing $REPO_URI:$TAG with retries..."
+            for i in 1 2 3 4 5; do
+              if docker push $REPO_URI:$TAG; then
+                echo "Pushed $REPO_URI:$TAG"
+                break
+              fi
+              S=$((i*5))
+              echo "Push failed, retrying in ${S}s..."
+              sleep "$S"
+            done
+          fi
+
+      - name: Build and push Webhooks image
+        run: |
+          set -euo pipefail
+          export DOCKER_CLIENT_TIMEOUT=300
+          export COMPOSE_HTTP_TIMEOUT=300
+          REPO_NAME="${{ vars.ECR_WEBHOOKS_REPO }}"; if [ -z "$REPO_NAME" ]; then REPO_NAME="convofi/dev/webhooks"; fi
+          REPO_URI=$(aws ecr describe-repositories --repository-names "$REPO_NAME" --query 'repositories[0].repositoryUri' --output text)
+          TAG=${GITHUB_SHA}
+          if aws ecr describe-images --repository-name "$REPO_NAME" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "Image $REPO_URI:$TAG already exists in ECR, skipping build/push."
+          else
+            echo "Building $REPO_URI:$TAG"
+            docker build -t $REPO_URI:$TAG -f apps/api/Dockerfile .
+            echo "Pushing $REPO_URI:$TAG with retries..."
+            for i in 1 2 3 4 5; do
+              if docker push $REPO_URI:$TAG; then
+                echo "Pushed $REPO_URI:$TAG"
+                break
+              fi
+              S=$((i*5))
+              echo "Push failed, retrying in ${S}s..."
+              sleep "$S"
+            done
+          fi
+
+      - name: Build and push Worker image
+        run: |
+          set -euo pipefail
+          export DOCKER_CLIENT_TIMEOUT=300
+          export COMPOSE_HTTP_TIMEOUT=300
+          REPO_NAME="${{ vars.ECR_WORKER_REPO }}"; if [ -z "$REPO_NAME" ]; then REPO_NAME="convofi/dev/worker"; fi
+          REPO_URI=$(aws ecr describe-repositories --repository-names "$REPO_NAME" --query 'repositories[0].repositoryUri' --output text)
+          TAG=${GITHUB_SHA}
+          if aws ecr describe-images --repository-name "$REPO_NAME" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "Image $REPO_URI:$TAG already exists in ECR, skipping build/push."
+          else
+            echo "Building $REPO_URI:$TAG"
+            docker build -t $REPO_URI:$TAG -f apps/worker/Dockerfile .
+            echo "Pushing $REPO_URI:$TAG with retries..."
+            for i in 1 2 3 4 5; do
+              if docker push $REPO_URI:$TAG; then
+                echo "Pushed $REPO_URI:$TAG"
+                break
+              fi
+              S=$((i*5))
+              echo "Push failed, retrying in ${S}s..."
+              sleep "$S"
+            done
+          fi
+
+

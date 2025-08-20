@@ -1,0 +1,5786 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API health status"
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/v1/realtime/stream": {
+      "get": {
+        "operationId": "RealtimeController_stream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Server-Sent Events stream"
+          }
+        },
+        "tags": [
+          "Realtime"
+        ]
+      }
+    },
+    "/v1/contacts": {
+      "get": {
+        "operationId": "ContactsController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from previous response",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContactDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contacts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ContactsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateContactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contacts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/contacts/{id}": {
+      "put": {
+        "operationId": "ContactsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contacts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/messages": {
+      "get": {
+        "operationId": "MessagesController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from previous response",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MessageDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Messages"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "MessagesController_send",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Messages"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/webhooks/twilio/voice": {
+      "post": {
+        "operationId": "TwilioWebhooksController_voice",
+        "parameters": [
+          {
+            "name": "x-twilio-signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Webhooks: Twilio"
+        ]
+      }
+    },
+    "/v1/webhooks/twilio/sms": {
+      "post": {
+        "operationId": "TwilioWebhooksController_sms",
+        "parameters": [
+          {
+            "name": "x-twilio-signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Webhooks: Twilio"
+        ]
+      }
+    },
+    "/v1/webhooks/twilio/status": {
+      "post": {
+        "operationId": "TwilioWebhooksController_status",
+        "parameters": [
+          {
+            "name": "x-twilio-signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Webhooks: Twilio"
+        ]
+      }
+    },
+    "/v1/webhooks/stripe": {
+      "post": {
+        "operationId": "StripeWebhooksController_receive",
+        "parameters": [
+          {
+            "name": "stripe-signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Webhooks: Stripe"
+        ]
+      }
+    },
+    "/v1/billing/subscription": {
+      "get": {
+        "operationId": "BillingController_subscription",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Returns subscription info"
+          }
+        },
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "BillingController_cancelSubscription",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Cancel the organization subscription"
+          }
+        },
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "BillingController_updateSubscription",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "planId": {
+                    "type": "string",
+                    "description": "New plan ID"
+                  }
+                },
+                "required": [
+                  "planId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update subscription plan (downgrade/upgrade)"
+          }
+        },
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/billing/portal": {
+      "get": {
+        "operationId": "BillingController_portal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Stripe portal URL"
+          }
+        },
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/billing/checkout-session": {
+      "post": {
+        "operationId": "BillingController_checkout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Creates a new checkout session"
+          }
+        },
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/me/metrics": {
+      "get": {
+        "operationId": "MetricsController_getMetrics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Organization dashboard metrics"
+          }
+        },
+        "tags": [
+          "Metrics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/voice/token": {
+      "get": {
+        "operationId": "VoiceController_getToken",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Twilio Access Token for web/mobile clients"
+          }
+        },
+        "tags": [
+          "Voice"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/voice/inbound-twiml": {
+      "get": {
+        "operationId": "VoiceController_inboundTwiml",
+        "parameters": [
+          {
+            "name": "To",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "From",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "CallSid",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Voice"
+        ]
+      }
+    },
+    "/v1/voice/bridge-twiml": {
+      "get": {
+        "operationId": "VoiceController_bridgeTwiml",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Voice"
+        ]
+      }
+    },
+    "/v1/voice/outbound-twiml": {
+      "get": {
+        "operationId": "VoiceController_outboundTwiml",
+        "parameters": [
+          {
+            "name": "To",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "From",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Voice"
+        ]
+      }
+    },
+    "/v1/voice/queue-wait": {
+      "get": {
+        "operationId": "VoiceController_queueWait",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Voice"
+        ]
+      },
+      "post": {
+        "operationId": "VoiceController_queueWaitPost",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Voice"
+        ]
+      }
+    },
+    "/v1/calls/{sid}/claim": {
+      "post": {
+        "operationId": "CallsController_claim",
+        "parameters": [
+          {
+            "name": "sid",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Claim a call"
+          }
+        },
+        "tags": [
+          "Calls"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/calls/{sid}/answer": {
+      "post": {
+        "operationId": "CallsController_answer",
+        "parameters": [
+          {
+            "name": "sid",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Answer a call"
+          }
+        },
+        "tags": [
+          "Calls"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/calls/{sid}/release": {
+      "post": {
+        "operationId": "CallsController_release",
+        "parameters": [
+          {
+            "name": "sid",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Release a claim"
+          }
+        },
+        "tags": [
+          "Calls"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/calls": {
+      "get": {
+        "operationId": "CallsBrowseController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from previous response",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CallListItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calls"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/calls/{id}": {
+      "get": {
+        "operationId": "CallsBrowseController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calls"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/calls/{id}/recording-url": {
+      "get": {
+        "operationId": "CallsBrowseController_getRecordingUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pre-signed URL for call recording"
+          }
+        },
+        "tags": [
+          "Calls"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/calls/{id}/voicemail-url": {
+      "get": {
+        "operationId": "CallsBrowseController_getVoicemailUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pre-signed URL for voicemail linked to call"
+          }
+        },
+        "tags": [
+          "Calls"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/channels/phone": {
+      "get": {
+        "operationId": "PhoneProvisioningController_listNumbers",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List phone channels (voice and sms) for the organization"
+          }
+        },
+        "tags": [
+          "Phone Provisioning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/channels/phone/available": {
+      "get": {
+        "operationId": "PhoneProvisioningController_getAvailableNumbers",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "areaCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contains",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available phone numbers for provisioning"
+          }
+        },
+        "tags": [
+          "Phone Provisioning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/channels/phone/provision": {
+      "post": {
+        "operationId": "PhoneProvisioningController_provisionNumber",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Provision a new phone number"
+          }
+        },
+        "tags": [
+          "Phone Provisioning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/channels/phone/bulk-provision": {
+      "post": {
+        "operationId": "PhoneProvisioningController_bulkProvision",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Provision multiple phone numbers"
+          }
+        },
+        "tags": [
+          "Phone Provisioning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/channels/phone/connect": {
+      "post": {
+        "operationId": "PhoneProvisioningController_connectNumber",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connect existing phone number with BYO credentials"
+          }
+        },
+        "tags": [
+          "Phone Provisioning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/media/recordings/{recordingSid}/url": {
+      "get": {
+        "operationId": "MediaController_getRecordingUrl",
+        "parameters": [
+          {
+            "name": "recordingSid",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pre-signed URL for a recording"
+          }
+        },
+        "tags": [
+          "Media"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/media/voicemails/{voicemailSid}/url": {
+      "get": {
+        "operationId": "MediaController_getVoicemailUrl",
+        "parameters": [
+          {
+            "name": "voicemailSid",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pre-signed URL for a voicemail"
+          }
+        },
+        "tags": [
+          "Media"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/voicemails": {
+      "get": {
+        "operationId": "VoicemailsController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from previous response",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contactId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VoicemailDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Voicemails"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/voicemails/{id}/media-url": {
+      "get": {
+        "operationId": "VoicemailsController_getMediaUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Voicemail ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pre-signed media URL for voicemail"
+          }
+        },
+        "tags": [
+          "Voicemails"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/voicemails/{id}": {
+      "get": {
+        "operationId": "VoicemailsController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Voicemail ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoicemailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Voicemails"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/voicemails/{id}/mark-listened": {
+      "put": {
+        "operationId": "VoicemailsController_markListened",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Voicemail ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoicemailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Voicemails"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/orgs": {
+      "get": {
+        "operationId": "MeController_listOrgs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Organizations current user belongs to"
+          }
+        },
+        "tags": [
+          "Me"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/invites": {
+      "get": {
+        "operationId": "OrgInvitesController_list",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Org Invites"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "OrgInvitesController_create",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInviteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Org Invites"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/invites/{id}": {
+      "delete": {
+        "operationId": "OrgInvitesController_cancel",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Org Invites"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/invites/accept": {
+      "post": {
+        "operationId": "InvitesPublicController_accept",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInviteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Invites"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs": {
+      "post": {
+        "operationId": "OrganizationsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create an organization and add the current user as owner"
+          }
+        },
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/members/{userId}": {
+      "patch": {
+        "operationId": "OrganizationsController_updateMemberRole",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "User ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "admin",
+                      "member"
+                    ],
+                    "description": "New role for the user"
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update member role in organization"
+          }
+        },
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/transfer-ownership": {
+      "post": {
+        "operationId": "OrganizationsController_transferOwnership",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "newOwnerId": {
+                    "type": "string",
+                    "description": "User ID of the new owner"
+                  }
+                },
+                "required": [
+                  "newOwnerId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transfer organization ownership to another member"
+          }
+        },
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}": {
+      "patch": {
+        "operationId": "OrganizationsController_updateOrganization",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Organization name"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ],
+                    "description": "Organization status"
+                  },
+                  "industry": {
+                    "type": "string",
+                    "description": "Industry"
+                  },
+                  "businessType": {
+                    "type": "string",
+                    "description": "Business type"
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Description"
+                  },
+                  "website": {
+                    "type": "string",
+                    "description": "Website URL"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update organization details"
+          }
+        },
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/secrets/twilio": {
+      "post": {
+        "operationId": "OrgSecretsController_setTwilioSecrets",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTwilioSecretsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stores or updates Twilio secrets for the organization"
+          }
+        },
+        "tags": [
+          "Org Secrets"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/locations": {
+      "get": {
+        "operationId": "LocationsController_list",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List locations"
+          }
+        },
+        "tags": [
+          "Locations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "LocationsController_create",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create location"
+          }
+        },
+        "tags": [
+          "Locations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/locations/{id}": {
+      "patch": {
+        "operationId": "LocationsController_update",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Locations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "LocationsController_remove",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Locations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/integrations": {
+      "get": {
+        "operationId": "IntegrationsController_list",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List integration statuses"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/orgs/{orgId}/integrations/{provider}/connect": {
+      "post": {
+        "operationId": "IntegrationsController_connect",
+        "parameters": [
+          {
+            "name": "redirectUri",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta",
+                "google_business"
+              ]
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Start OAuth flow and return authorization URL"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/reviews": {
+      "get": {
+        "operationId": "ReviewsController_listReviews",
+        "summary": "List reviews for organization",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items to return",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Pagination cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "google",
+                "yelp",
+                "facebook",
+                "trustpilot"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "minStars",
+            "required": false,
+            "in": "query",
+            "description": "Minimum star rating (1-5)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/reviews/stats": {
+      "get": {
+        "operationId": "ReviewsController_getReviewStats",
+        "summary": "Get review statistics and analytics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewStatsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/reviews/competitors": {
+      "get": {
+        "operationId": "ReviewsController_getCompetitorBenchmark",
+        "summary": "Get competitor benchmark comparison",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompetitorBenchmarkDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/reviews/import": {
+      "post": {
+        "operationId": "ReviewsController_importReviews",
+        "summary": "Import reviews from external platform",
+        "parameters": [
+          {
+            "name": "source",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "google",
+                "yelp",
+                "facebook"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/reviews/request": {
+      "post": {
+        "operationId": "ReviewsController_requestReview",
+        "summary": "Send review request to contact",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/reviews/{id}": {
+      "get": {
+        "operationId": "ReviewsController_getReviewById",
+        "summary": "Get review by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Review ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/reviews/{id}/reply": {
+      "post": {
+        "operationId": "ReviewsController_replyToReview",
+        "summary": "Reply to a review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Review ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewReplyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/ai/suggest-reply": {
+      "post": {
+        "operationId": "AiController_suggestReply",
+        "summary": "Generate AI-powered reply suggestions",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestReplyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestedReplyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/ai/analyze-sentiment": {
+      "post": {
+        "operationId": "AiController_analyzeSentiment",
+        "summary": "Analyze sentiment and emotions in text",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeSentimentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentimentAnalysisDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/ai/summarize-call": {
+      "post": {
+        "operationId": "AiController_summarizeCall",
+        "summary": "Generate AI summary of call transcript",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummarizeCallDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/ai/suggest-tags": {
+      "post": {
+        "operationId": "AiController_suggestTags",
+        "summary": "Auto-generate tags and categories for content",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoTagDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagSuggestionsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/ai/generate-faqs": {
+      "post": {
+        "operationId": "AiController_generateFAQs",
+        "summary": "Generate FAQ suggestions from historical messages",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateFAQDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FAQItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/widget/init": {
+      "post": {
+        "operationId": "WidgetController_initWidget",
+        "summary": "Initialize widget session",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WidgetInitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Widget"
+        ]
+      }
+    },
+    "/v1/widget/message": {
+      "post": {
+        "operationId": "WidgetController_sendMessage",
+        "summary": "Send message from widget",
+        "parameters": [
+          {
+            "name": "x-widget-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WidgetMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Widget"
+        ]
+      }
+    },
+    "/v1/widget/config": {
+      "get": {
+        "operationId": "WidgetController_getConfig",
+        "summary": "Get widget configuration",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetConfigDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Widget"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "WidgetController_createConfig",
+        "summary": "Create widget configuration",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWidgetConfigDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetConfigDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Widget"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "WidgetController_updateConfig",
+        "summary": "Update widget configuration",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetConfigDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Widget"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/widget/embed-code": {
+      "get": {
+        "operationId": "WidgetController_getEmbedCode",
+        "summary": "Get widget embed code",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetEmbedCodeDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Widget"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/widget/analytics": {
+      "get": {
+        "operationId": "WidgetController_getAnalytics",
+        "summary": "Get widget usage analytics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WidgetAnalyticsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Widget"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/accounts": {
+      "get": {
+        "operationId": "SocialController_getAccounts",
+        "summary": "List connected social accounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SocialAccountDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/connect": {
+      "post": {
+        "operationId": "SocialController_connectAccount",
+        "summary": "Connect a social media account",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectSocialAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialAccountDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/disconnect/{platform}": {
+      "delete": {
+        "operationId": "SocialController_disconnectAccount",
+        "summary": "Disconnect a social media account",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "facebook",
+                "instagram"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/oauth-url": {
+      "get": {
+        "operationId": "SocialController_getOAuthUrl",
+        "summary": "Get OAuth URL for social platform",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "facebook",
+                "instagram"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "redirectUrl",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialOAuthUrlDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/conversations": {
+      "get": {
+        "operationId": "SocialController_getConversations",
+        "summary": "List social media conversations",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "facebook",
+                "instagram"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "active",
+                "archived"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SocialConversationDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/conversations/{conversationId}/messages": {
+      "get": {
+        "operationId": "SocialController_getMessages",
+        "summary": "Get messages in a conversation",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "required": true,
+            "in": "path",
+            "description": "Conversation ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SocialMessageDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/reply": {
+      "post": {
+        "operationId": "SocialController_sendReply",
+        "summary": "Send a reply to a social conversation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendSocialMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialMessageDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/conversations/{conversationId}/read": {
+      "put": {
+        "operationId": "SocialController_markAsRead",
+        "summary": "Mark conversation messages as read",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "required": true,
+            "in": "path",
+            "description": "Conversation ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/social/insights": {
+      "get": {
+        "operationId": "SocialController_getInsights",
+        "summary": "Get social media insights and analytics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialInsightsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Social"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/webhooks/social/facebook": {
+      "get": {
+        "operationId": "SocialWebhookController_verifyFacebookWebhook",
+        "summary": "Facebook webhook verification",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "SocialWebhookController_receiveFacebookWebhook",
+        "summary": "Receive Facebook webhook events",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SocialWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v1/webhooks/social/instagram": {
+      "get": {
+        "operationId": "SocialWebhookController_verifyInstagramWebhook",
+        "summary": "Instagram webhook verification",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "SocialWebhookController_receiveInstagramWebhook",
+        "summary": "Receive Instagram webhook events",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SocialWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v1/analytics/response-time": {
+      "get": {
+        "operationId": "AnalyticsController_getResponseTimeMetrics",
+        "summary": "Get response time metrics",
+        "parameters": [
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseTimeMetricsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/analytics/conversion": {
+      "get": {
+        "operationId": "AnalyticsController_getConversionMetrics",
+        "summary": "Get lead conversion metrics",
+        "parameters": [
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversionMetricsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/analytics/trends": {
+      "get": {
+        "operationId": "AnalyticsController_getTrendAnalytics",
+        "summary": "Get trend analytics over time",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "Number of days to analyze (default 30)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendAnalyticsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/analytics/channels": {
+      "get": {
+        "operationId": "AnalyticsController_getChannelPerformance",
+        "summary": "Get performance metrics by channel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChannelPerformanceDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/analytics/agents": {
+      "get": {
+        "operationId": "AnalyticsController_getAgentPerformance",
+        "summary": "Get agent performance metrics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentPerformanceDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/analytics/customers": {
+      "get": {
+        "operationId": "AnalyticsController_getCustomerInsights",
+        "summary": "Get customer insights and segmentation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerInsightsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/analytics/generate-report": {
+      "post": {
+        "operationId": "AnalyticsController_generateReport",
+        "summary": "Generate and export analytics report",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportGenerationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Analytics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/templates": {
+      "get": {
+        "operationId": "TemplatesController_listTemplates",
+        "summary": "List message templates",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "greeting",
+                "response",
+                "followup",
+                "closing",
+                "custom"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "sms",
+                "email",
+                "social",
+                "widget"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Templates"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "TemplatesController_createTemplate",
+        "summary": "Create a new template",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Templates"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/templates/defaults": {
+      "get": {
+        "operationId": "TemplatesController_getDefaultTemplates",
+        "summary": "Get default template suggestions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Templates"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/templates/insights": {
+      "get": {
+        "operationId": "TemplatesController_getInsights",
+        "summary": "Get template usage insights",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateInsightsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Templates"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/templates/use": {
+      "post": {
+        "operationId": "TemplatesController_useTemplate",
+        "summary": "Use a template with variable substitution",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UseTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Templates"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/templates/{id}": {
+      "get": {
+        "operationId": "TemplatesController_getTemplateById",
+        "summary": "Get template by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Template ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Templates"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "TemplatesController_updateTemplate",
+        "summary": "Update a template",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Template ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Templates"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "TemplatesController_deleteTemplate",
+        "summary": "Delete a template",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Template ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Templates"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Convofi API",
+    "description": "REST API for Convofi platform",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "ContactDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "object"
+          },
+          "phone": {
+            "type": "object"
+          },
+          "email": {
+            "type": "object"
+          },
+          "socialHandle": {
+            "type": "object",
+            "description": "Social media handle"
+          },
+          "notes": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt"
+        ]
+      },
+      "CreateContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "socialHandle": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "socialHandle": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "MessageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "INBOUND",
+              "OUTBOUND"
+            ]
+          },
+          "contactId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "object"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Raw provider metadata"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "direction",
+          "contactId",
+          "createdAt"
+        ]
+      },
+      "SendMessageDto": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "text"
+        ]
+      },
+      "CallListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "contactId": {
+            "type": "string"
+          },
+          "contactName": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "phone": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "INBOUND",
+              "OUTBOUND"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "MISSED",
+              "NO_ANSWER",
+              "FAILED",
+              "CANCELED",
+              "RINGING",
+              "IN_PROGRESS"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "ISO timestamp"
+          },
+          "endedAt": {
+            "type": "string",
+            "description": "ISO timestamp"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "hasRecording": {
+            "type": "boolean"
+          },
+          "hasVoicemail": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "direction",
+          "status",
+          "startedAt"
+        ]
+      },
+      "CallDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "contactId": {
+            "type": "string"
+          },
+          "contactName": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "phone": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "INBOUND",
+              "OUTBOUND"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "MISSED",
+              "NO_ANSWER",
+              "FAILED",
+              "CANCELED",
+              "RINGING",
+              "IN_PROGRESS"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "ISO timestamp"
+          },
+          "endedAt": {
+            "type": "string",
+            "description": "ISO timestamp"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "hasRecording": {
+            "type": "boolean"
+          },
+          "hasVoicemail": {
+            "type": "boolean"
+          },
+          "transcription": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "recordingSid": {
+            "type": "string"
+          },
+          "voicemailSid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "direction",
+          "status",
+          "startedAt"
+        ]
+      },
+      "VoicemailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique voicemail identifier"
+          },
+          "callId": {
+            "type": "object",
+            "description": "Related call ID",
+            "nullable": true
+          },
+          "contactId": {
+            "type": "object",
+            "description": "Related contact ID",
+            "nullable": true
+          },
+          "channelId": {
+            "type": "object",
+            "description": "Related channel ID",
+            "nullable": true
+          },
+          "recordingUrl": {
+            "type": "string",
+            "description": "Pre-signed S3 URL for the recording"
+          },
+          "transcription": {
+            "type": "object",
+            "description": "Transcription of the voicemail",
+            "nullable": true
+          },
+          "durationSec": {
+            "type": "object",
+            "description": "Duration in seconds",
+            "nullable": true
+          },
+          "isListened": {
+            "type": "boolean",
+            "description": "Whether the voicemail has been listened to"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO timestamp when the voicemail was created"
+          }
+        },
+        "required": [
+          "id",
+          "recordingUrl",
+          "isListened",
+          "createdAt"
+        ]
+      },
+      "CreateInviteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AcceptInviteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SetTwilioSecretsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLocationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Location name",
+            "example": "Main Location"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "Mark as primary location"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Phone number in E.164 format",
+            "example": "+15551234567"
+          },
+          "addressLine1": {
+            "type": "string",
+            "description": "Street address line 1"
+          },
+          "addressLine2": {
+            "type": "string",
+            "description": "Street address line 2"
+          },
+          "city": {
+            "type": "string",
+            "description": "City"
+          },
+          "state": {
+            "type": "string",
+            "description": "State code",
+            "example": "CA"
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Postal code",
+            "example": "94102"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country code",
+            "example": "US"
+          }
+        },
+        "required": [
+          "name",
+          "addressLine1",
+          "city",
+          "state",
+          "postalCode"
+        ]
+      },
+      "UpdateLocationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Location name",
+            "example": "Main Location"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "Mark as primary location"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Phone number in E.164 format",
+            "example": "+15551234567"
+          },
+          "addressLine1": {
+            "type": "string",
+            "description": "Street address line 1"
+          },
+          "addressLine2": {
+            "type": "string",
+            "description": "Street address line 2"
+          },
+          "city": {
+            "type": "string",
+            "description": "City"
+          },
+          "state": {
+            "type": "string",
+            "description": "State code",
+            "example": "CA"
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Postal code",
+            "example": "94102"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country code",
+            "example": "US"
+          }
+        },
+        "required": [
+          "name",
+          "addressLine1",
+          "city",
+          "state",
+          "postalCode"
+        ]
+      },
+      "ReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Review ID"
+          },
+          "organizationId": {
+            "type": "string",
+            "description": "Organization ID"
+          },
+          "contactId": {
+            "type": "string",
+            "description": "Contact ID if linked to a contact"
+          },
+          "source": {
+            "type": "string",
+            "description": "Review source platform",
+            "enum": [
+              "google",
+              "yelp",
+              "facebook",
+              "trustpilot"
+            ]
+          },
+          "stars": {
+            "type": "number",
+            "description": "Star rating (1-5)",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "message": {
+            "type": "string",
+            "description": "Review message"
+          },
+          "reply": {
+            "type": "string",
+            "description": "Business reply to the review"
+          },
+          "externalId": {
+            "type": "string",
+            "description": "External platform review ID"
+          },
+          "reviewerName": {
+            "type": "string",
+            "description": "Reviewer name"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Review creation date"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Last update date"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "source",
+          "stars",
+          "externalId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ReviewStatsDto": {
+        "type": "object",
+        "properties": {
+          "averageRating": {
+            "type": "number",
+            "description": "Average star rating"
+          },
+          "totalReviews": {
+            "type": "number",
+            "description": "Total number of reviews"
+          },
+          "ratingDistribution": {
+            "type": "object",
+            "description": "Reviews by star rating"
+          },
+          "responseRate": {
+            "type": "number",
+            "description": "Response rate percentage"
+          },
+          "averageResponseTime": {
+            "type": "number",
+            "description": "Average response time in hours"
+          }
+        },
+        "required": [
+          "averageRating",
+          "totalReviews",
+          "ratingDistribution",
+          "responseRate"
+        ]
+      },
+      "CompetitorBenchmarkDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Competitor business name"
+          },
+          "averageRating": {
+            "type": "number",
+            "description": "Average rating"
+          },
+          "totalReviews": {
+            "type": "number",
+            "description": "Total reviews"
+          },
+          "growthRate": {
+            "type": "number",
+            "description": "Review growth rate (monthly %)"
+          },
+          "responseRate": {
+            "type": "number",
+            "description": "Response rate"
+          }
+        },
+        "required": [
+          "name",
+          "averageRating",
+          "totalReviews",
+          "growthRate",
+          "responseRate"
+        ]
+      },
+      "ReviewRequestDto": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "Contact ID to send review request to"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Platform to request review on",
+            "enum": [
+              "google",
+              "yelp",
+              "facebook"
+            ]
+          },
+          "customMessage": {
+            "type": "string",
+            "description": "Custom message to include"
+          },
+          "delayMinutes": {
+            "type": "number",
+            "description": "Delay in minutes before sending",
+            "default": 0
+          }
+        },
+        "required": [
+          "contactId",
+          "platform"
+        ]
+      },
+      "CreateReviewReplyDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Reply message to post"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "SuggestReplyDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Original message to reply to"
+          },
+          "context": {
+            "type": "string",
+            "description": "Conversation context"
+          },
+          "tone": {
+            "type": "string",
+            "description": "Tone of the reply",
+            "enum": [
+              "professional",
+              "friendly",
+              "casual",
+              "formal"
+            ],
+            "default": "professional"
+          },
+          "contactInfo": {
+            "type": "object",
+            "description": "Contact information"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "SuggestedReplyDto": {
+        "type": "object",
+        "properties": {
+          "suggestion": {
+            "type": "string",
+            "description": "Suggested reply text"
+          },
+          "alternatives": {
+            "description": "Alternative suggestions",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "description": "Confidence score (0-1)"
+          }
+        },
+        "required": [
+          "suggestion",
+          "alternatives",
+          "confidence"
+        ]
+      },
+      "AnalyzeSentimentDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Text to analyze"
+          },
+          "source": {
+            "type": "string",
+            "description": "Source of the text",
+            "enum": [
+              "message",
+              "review",
+              "call"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "SentimentAnalysisDto": {
+        "type": "object",
+        "properties": {
+          "sentiment": {
+            "type": "string",
+            "description": "Overall sentiment",
+            "enum": [
+              "positive",
+              "neutral",
+              "negative"
+            ]
+          },
+          "score": {
+            "type": "number",
+            "description": "Sentiment score (-1 to 1)"
+          },
+          "emotions": {
+            "description": "Detected emotions",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "topics": {
+            "description": "Key topics identified",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "urgency": {
+            "type": "string",
+            "description": "Urgency level",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "satisfaction": {
+            "type": "number",
+            "description": "Customer satisfaction indicator (0-10)"
+          }
+        },
+        "required": [
+          "sentiment",
+          "score",
+          "emotions",
+          "topics",
+          "urgency"
+        ]
+      },
+      "SummarizeCallDto": {
+        "type": "object",
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "description": "Call transcript to summarize"
+          },
+          "duration": {
+            "type": "number",
+            "description": "Call duration in seconds"
+          },
+          "includeActionItems": {
+            "type": "boolean",
+            "description": "Include action items",
+            "default": true
+          }
+        },
+        "required": [
+          "transcript"
+        ]
+      },
+      "CallSummaryDto": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "description": "Brief summary of the call"
+          },
+          "keyPoints": {
+            "description": "Key points discussed",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "actionItems": {
+            "description": "Action items identified",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "concerns": {
+            "description": "Customer concerns",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "followUpSuggestions": {
+            "description": "Suggested follow-up actions",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcome": {
+            "type": "string",
+            "description": "Call outcome",
+            "enum": [
+              "resolved",
+              "pending",
+              "escalated",
+              "no-action"
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "keyPoints",
+          "actionItems",
+          "concerns",
+          "followUpSuggestions",
+          "outcome"
+        ]
+      },
+      "AutoTagDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Content to analyze for tags"
+          },
+          "contentType": {
+            "type": "string",
+            "description": "Type of content",
+            "enum": [
+              "message",
+              "call",
+              "review"
+            ]
+          },
+          "existingTags": {
+            "description": "Existing tags to consider",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "TagSuggestionsDto": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "description": "Suggested tags",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "categories": {
+            "type": "object",
+            "description": "Category classifications"
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority level",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "department": {
+            "type": "string",
+            "description": "Department routing suggestion"
+          }
+        },
+        "required": [
+          "tags",
+          "categories",
+          "priority"
+        ]
+      },
+      "GenerateFAQDto": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "description": "Historical messages to analyze",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxFAQs": {
+            "type": "number",
+            "description": "Maximum number of FAQs to generate",
+            "default": 10
+          }
+        },
+        "required": [
+          "messages",
+          "maxFAQs"
+        ]
+      },
+      "FAQItemDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "description": "Answer"
+          },
+          "frequency": {
+            "type": "number",
+            "description": "Frequency score"
+          },
+          "category": {
+            "type": "string",
+            "description": "Category"
+          }
+        },
+        "required": [
+          "question",
+          "answer",
+          "frequency",
+          "category"
+        ]
+      },
+      "WidgetInitDto": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "Widget API key"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Domain where widget is embedded"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Session ID"
+          },
+          "visitor": {
+            "type": "object",
+            "description": "Visitor information"
+          }
+        },
+        "required": [
+          "apiKey",
+          "domain"
+        ]
+      },
+      "WidgetResponseDto": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "Response message ID"
+          },
+          "message": {
+            "type": "string",
+            "description": "Response text"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Message timestamp"
+          },
+          "sender": {
+            "type": "object",
+            "description": "Sender information"
+          },
+          "quickReplies": {
+            "description": "Quick reply options",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attachments": {
+            "description": "Attachments",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "messageId",
+          "message",
+          "timestamp",
+          "sender"
+        ]
+      },
+      "WidgetSessionDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Session ID"
+          },
+          "config": {
+            "type": "object",
+            "description": "Widget configuration"
+          },
+          "status": {
+            "type": "string",
+            "description": "Session status",
+            "enum": [
+              "active",
+              "idle",
+              "closed"
+            ]
+          },
+          "unreadCount": {
+            "type": "number",
+            "description": "Unread message count"
+          },
+          "recentMessages": {
+            "description": "Recent messages",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetResponseDto"
+            }
+          },
+          "isOnline": {
+            "type": "boolean",
+            "description": "Business online status"
+          },
+          "assignedAgent": {
+            "type": "object",
+            "description": "Assigned agent"
+          }
+        },
+        "required": [
+          "sessionId",
+          "config",
+          "status",
+          "unreadCount",
+          "recentMessages",
+          "isOnline"
+        ]
+      },
+      "WidgetMessageDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Message text"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Session ID"
+          },
+          "visitor": {
+            "type": "object",
+            "description": "Visitor information"
+          },
+          "pageUrl": {
+            "type": "string",
+            "description": "Page URL where message was sent from"
+          },
+          "referrer": {
+            "type": "string",
+            "description": "Referrer URL"
+          },
+          "attachments": {
+            "description": "File attachments",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "message",
+          "sessionId",
+          "pageUrl"
+        ]
+      },
+      "WidgetConfigDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Widget ID"
+          },
+          "organizationId": {
+            "type": "string",
+            "description": "Organization ID"
+          },
+          "title": {
+            "type": "string",
+            "description": "Widget title",
+            "default": "Chat with us!"
+          },
+          "welcomeMessage": {
+            "type": "string",
+            "description": "Welcome message"
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder text for input",
+            "default": "Type your message..."
+          },
+          "primaryColor": {
+            "type": "string",
+            "description": "Primary color",
+            "example": "#4F46E5"
+          },
+          "position": {
+            "type": "string",
+            "description": "Widget position",
+            "enum": [
+              "bottom-right",
+              "bottom-left"
+            ]
+          },
+          "autoOpenDelay": {
+            "type": "number",
+            "description": "Auto-open after seconds (0 to disable)",
+            "default": 0
+          },
+          "showAvatars": {
+            "type": "boolean",
+            "description": "Show agent avatars",
+            "default": true
+          },
+          "enableFileUpload": {
+            "type": "boolean",
+            "description": "Enable file uploads",
+            "default": false
+          },
+          "businessHours": {
+            "type": "object",
+            "description": "Business hours display"
+          },
+          "offlineMessage": {
+            "type": "string",
+            "description": "Offline message",
+            "default": "We're currently offline. Leave us a message!"
+          },
+          "enableAI": {
+            "type": "boolean",
+            "description": "Enable AI assistant",
+            "default": true
+          },
+          "customCSS": {
+            "type": "string",
+            "description": "Custom CSS"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Widget API key"
+          },
+          "allowedDomains": {
+            "description": "Allowed domains for embedding",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Created date"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Updated date"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "title",
+          "welcomeMessage",
+          "placeholder",
+          "primaryColor",
+          "position",
+          "autoOpenDelay",
+          "showAvatars",
+          "enableFileUpload",
+          "offlineMessage",
+          "enableAI",
+          "apiKey",
+          "allowedDomains",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateWidgetConfigDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Widget title",
+            "default": "Chat with us!"
+          },
+          "welcomeMessage": {
+            "type": "string",
+            "description": "Welcome message"
+          },
+          "primaryColor": {
+            "type": "string",
+            "description": "Primary color",
+            "example": "#4F46E5"
+          },
+          "position": {
+            "type": "string",
+            "description": "Widget position",
+            "enum": [
+              "bottom-right",
+              "bottom-left"
+            ]
+          },
+          "allowedDomains": {
+            "description": "Allowed domains for embedding",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enableAI": {
+            "type": "boolean",
+            "description": "Enable AI assistant",
+            "default": true
+          }
+        },
+        "required": [
+          "allowedDomains"
+        ]
+      },
+      "WidgetEmbedCodeDto": {
+        "type": "object",
+        "properties": {
+          "scriptTag": {
+            "type": "string",
+            "description": "HTML script tag for embedding"
+          },
+          "initCode": {
+            "type": "string",
+            "description": "JavaScript initialization code"
+          },
+          "fullExample": {
+            "type": "string",
+            "description": "Full HTML example"
+          },
+          "widgetUrl": {
+            "type": "string",
+            "description": "Widget URL"
+          }
+        },
+        "required": [
+          "scriptTag",
+          "initCode",
+          "fullExample",
+          "widgetUrl"
+        ]
+      },
+      "WidgetAnalyticsDto": {
+        "type": "object",
+        "properties": {
+          "totalConversations": {
+            "type": "number",
+            "description": "Total conversations"
+          },
+          "activeConversations": {
+            "type": "number",
+            "description": "Active conversations"
+          },
+          "avgResponseTime": {
+            "type": "number",
+            "description": "Average response time (seconds)"
+          },
+          "avgConversationDuration": {
+            "type": "number",
+            "description": "Average conversation duration (seconds)"
+          },
+          "avgMessagesPerConversation": {
+            "type": "number",
+            "description": "Messages per conversation"
+          },
+          "conversionRate": {
+            "type": "number",
+            "description": "Visitor to lead conversion rate"
+          },
+          "topPages": {
+            "description": "Top pages where widget is used",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "hourlyActivity": {
+            "description": "Hourly activity",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "totalConversations",
+          "activeConversations",
+          "avgResponseTime",
+          "avgConversationDuration",
+          "avgMessagesPerConversation",
+          "conversionRate",
+          "topPages",
+          "hourlyActivity"
+        ]
+      },
+      "SocialAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Account ID"
+          },
+          "organizationId": {
+            "type": "string",
+            "description": "Organization ID"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Social platform",
+            "enum": [
+              "facebook",
+              "instagram",
+              "twitter"
+            ]
+          },
+          "platformAccountId": {
+            "type": "string",
+            "description": "Account/Page ID on the platform"
+          },
+          "name": {
+            "type": "string",
+            "description": "Account/Page name"
+          },
+          "profilePicture": {
+            "type": "string",
+            "description": "Profile picture URL"
+          },
+          "status": {
+            "type": "string",
+            "description": "Connection status",
+            "enum": [
+              "connected",
+              "disconnected",
+              "error"
+            ]
+          },
+          "permissions": {
+            "description": "Permissions granted",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "connectedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Connected date"
+          },
+          "lastSyncAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Last sync date"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "platform",
+          "platformAccountId",
+          "name",
+          "status",
+          "permissions",
+          "connectedAt"
+        ]
+      },
+      "ConnectSocialAccountDto": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "description": "Social platform to connect",
+            "enum": [
+              "facebook",
+              "instagram"
+            ]
+          },
+          "accessToken": {
+            "type": "string",
+            "description": "OAuth access token from platform"
+          },
+          "pageId": {
+            "type": "string",
+            "description": "Page/Account ID to connect"
+          },
+          "redirectUrl": {
+            "type": "string",
+            "description": "Redirect URL for OAuth flow"
+          }
+        },
+        "required": [
+          "platform",
+          "accessToken"
+        ]
+      },
+      "SocialOAuthUrlDto": {
+        "type": "object",
+        "properties": {
+          "authUrl": {
+            "type": "string",
+            "description": "OAuth authorization URL"
+          },
+          "state": {
+            "type": "string",
+            "description": "State parameter for security"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Platform"
+          }
+        },
+        "required": [
+          "authUrl",
+          "state",
+          "platform"
+        ]
+      },
+      "SocialConversationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Conversation ID"
+          },
+          "platformConversationId": {
+            "type": "string",
+            "description": "Platform conversation ID"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Social platform",
+            "enum": [
+              "facebook",
+              "instagram"
+            ]
+          },
+          "participant": {
+            "type": "object",
+            "description": "Participant information"
+          },
+          "lastMessage": {
+            "type": "object",
+            "description": "Last message preview"
+          },
+          "unreadCount": {
+            "type": "number",
+            "description": "Unread count"
+          },
+          "status": {
+            "type": "string",
+            "description": "Conversation status",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Created date"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Updated date"
+          }
+        },
+        "required": [
+          "id",
+          "platformConversationId",
+          "platform",
+          "participant",
+          "lastMessage",
+          "unreadCount",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SocialMessageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Message ID"
+          },
+          "platformMessageId": {
+            "type": "string",
+            "description": "Platform message ID"
+          },
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation ID"
+          },
+          "text": {
+            "type": "string",
+            "description": "Message text"
+          },
+          "sender": {
+            "type": "object",
+            "description": "Sender information"
+          },
+          "attachments": {
+            "description": "Attachments",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Message timestamp"
+          },
+          "isRead": {
+            "type": "boolean",
+            "description": "Read status"
+          },
+          "status": {
+            "type": "string",
+            "description": "Delivery status",
+            "enum": [
+              "sent",
+              "delivered",
+              "read",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "platformMessageId",
+          "conversationId",
+          "text",
+          "sender",
+          "timestamp",
+          "isRead",
+          "status"
+        ]
+      },
+      "SendSocialMessageDto": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation ID to send message to"
+          },
+          "text": {
+            "type": "string",
+            "description": "Message text"
+          },
+          "attachments": {
+            "description": "Attachments to include",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "conversationId",
+          "text"
+        ]
+      },
+      "SocialInsightsDto": {
+        "type": "object",
+        "properties": {
+          "totalConversations": {
+            "type": "number",
+            "description": "Total conversations"
+          },
+          "activeConversations": {
+            "type": "number",
+            "description": "Active conversations"
+          },
+          "messagesSent": {
+            "type": "number",
+            "description": "Messages sent"
+          },
+          "messagesReceived": {
+            "type": "number",
+            "description": "Messages received"
+          },
+          "avgResponseTime": {
+            "type": "number",
+            "description": "Average response time (minutes)"
+          },
+          "platformBreakdown": {
+            "type": "object",
+            "description": "Platform breakdown"
+          },
+          "dailyVolume": {
+            "description": "Daily message volume",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "topTopics": {
+            "description": "Top conversation topics",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "totalConversations",
+          "activeConversations",
+          "messagesSent",
+          "messagesReceived",
+          "avgResponseTime",
+          "platformBreakdown",
+          "dailyVolume",
+          "topTopics"
+        ]
+      },
+      "SocialWebhookDto": {
+        "type": "object",
+        "properties": {
+          "hub.verify_token": {
+            "type": "string",
+            "description": "Webhook verification token"
+          },
+          "hub.challenge": {
+            "type": "string",
+            "description": "Webhook challenge for verification"
+          },
+          "hub.mode": {
+            "type": "string",
+            "description": "Webhook mode"
+          },
+          "entry": {
+            "description": "Webhook entries",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "object": {
+            "type": "string",
+            "description": "Object type"
+          }
+        },
+        "required": [
+          "hub.verify_token",
+          "hub.challenge",
+          "hub.mode",
+          "entry",
+          "object"
+        ]
+      },
+      "ResponseTimeMetricsDto": {
+        "type": "object",
+        "properties": {
+          "averageResponseTime": {
+            "type": "number",
+            "description": "Average response time in seconds"
+          },
+          "medianResponseTime": {
+            "type": "number",
+            "description": "Median response time in seconds"
+          },
+          "minResponseTime": {
+            "type": "number",
+            "description": "Fastest response time in seconds"
+          },
+          "maxResponseTime": {
+            "type": "number",
+            "description": "Slowest response time in seconds"
+          },
+          "within5Minutes": {
+            "type": "number",
+            "description": "Percentage of messages responded to within 5 minutes"
+          },
+          "within1Hour": {
+            "type": "number",
+            "description": "Percentage of messages responded to within 1 hour"
+          },
+          "totalMessages": {
+            "type": "number",
+            "description": "Total messages analyzed"
+          },
+          "byHourOfDay": {
+            "description": "Response time by hour of day",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "byDayOfWeek": {
+            "type": "object",
+            "description": "Response time by day of week"
+          }
+        },
+        "required": [
+          "averageResponseTime",
+          "medianResponseTime",
+          "minResponseTime",
+          "maxResponseTime",
+          "within5Minutes",
+          "within1Hour",
+          "totalMessages",
+          "byHourOfDay",
+          "byDayOfWeek"
+        ]
+      },
+      "ConversionMetricsDto": {
+        "type": "object",
+        "properties": {
+          "totalLeads": {
+            "type": "number",
+            "description": "Total leads captured"
+          },
+          "convertedLeads": {
+            "type": "number",
+            "description": "Leads converted to customers"
+          },
+          "conversionRate": {
+            "type": "number",
+            "description": "Conversion rate percentage"
+          },
+          "avgTimeToConversion": {
+            "type": "number",
+            "description": "Average time to conversion in hours"
+          },
+          "bySource": {
+            "type": "object",
+            "description": "Conversion by source"
+          },
+          "topPaths": {
+            "description": "Top conversion paths",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "lostOpportunities": {
+            "type": "object",
+            "description": "Lost opportunities"
+          }
+        },
+        "required": [
+          "totalLeads",
+          "convertedLeads",
+          "conversionRate",
+          "avgTimeToConversion",
+          "bySource",
+          "topPaths",
+          "lostOpportunities"
+        ]
+      },
+      "TrendAnalyticsDto": {
+        "type": "object",
+        "properties": {
+          "dateRange": {
+            "type": "object",
+            "description": "Date range"
+          },
+          "callVolume": {
+            "description": "Call volume trends",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "messageVolume": {
+            "description": "Message volume trends",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "reviewTrends": {
+            "description": "Review trends",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "growth": {
+            "type": "object",
+            "description": "Growth metrics"
+          },
+          "peakTimes": {
+            "type": "object",
+            "description": "Peak activity times"
+          }
+        },
+        "required": [
+          "dateRange",
+          "callVolume",
+          "messageVolume",
+          "reviewTrends",
+          "growth",
+          "peakTimes"
+        ]
+      },
+      "ChannelPerformanceDto": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Channel name"
+          },
+          "totalInteractions": {
+            "type": "number",
+            "description": "Total interactions"
+          },
+          "responseRate": {
+            "type": "number",
+            "description": "Response rate"
+          },
+          "avgResponseTime": {
+            "type": "number",
+            "description": "Average response time (seconds)"
+          },
+          "satisfactionScore": {
+            "type": "number",
+            "description": "Customer satisfaction score"
+          },
+          "conversionRate": {
+            "type": "number",
+            "description": "Conversion rate"
+          },
+          "costPerInteraction": {
+            "type": "number",
+            "description": "Cost per interaction"
+          },
+          "revenueGenerated": {
+            "type": "number",
+            "description": "Revenue generated"
+          },
+          "roi": {
+            "type": "number",
+            "description": "ROI percentage"
+          }
+        },
+        "required": [
+          "channel",
+          "totalInteractions",
+          "responseRate",
+          "avgResponseTime",
+          "satisfactionScore",
+          "conversionRate",
+          "costPerInteraction",
+          "revenueGenerated",
+          "roi"
+        ]
+      },
+      "AgentPerformanceDto": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "description": "Agent ID"
+          },
+          "agentName": {
+            "type": "string",
+            "description": "Agent name"
+          },
+          "totalInteractions": {
+            "type": "number",
+            "description": "Total interactions handled"
+          },
+          "avgResponseTime": {
+            "type": "number",
+            "description": "Average response time (seconds)"
+          },
+          "avgHandleTime": {
+            "type": "number",
+            "description": "Average handle time (seconds)"
+          },
+          "satisfactionScore": {
+            "type": "number",
+            "description": "Customer satisfaction score"
+          },
+          "firstContactResolution": {
+            "type": "number",
+            "description": "First contact resolution rate"
+          },
+          "activeTime": {
+            "type": "number",
+            "description": "Active time (hours)"
+          },
+          "trend": {
+            "type": "string",
+            "description": "Performance trend",
+            "enum": [
+              "improving",
+              "stable",
+              "declining"
+            ]
+          }
+        },
+        "required": [
+          "agentId",
+          "agentName",
+          "totalInteractions",
+          "avgResponseTime",
+          "avgHandleTime",
+          "satisfactionScore",
+          "firstContactResolution",
+          "activeTime",
+          "trend"
+        ]
+      },
+      "CustomerInsightsDto": {
+        "type": "object",
+        "properties": {
+          "segments": {
+            "description": "Top customer segments",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "lifetimeValue": {
+            "type": "object",
+            "description": "Customer lifetime value distribution"
+          },
+          "churn": {
+            "type": "object",
+            "description": "Churn analysis"
+          },
+          "engagement": {
+            "type": "object",
+            "description": "Engagement levels"
+          },
+          "preferredChannels": {
+            "type": "object",
+            "description": "Preferred communication channels"
+          }
+        },
+        "required": [
+          "segments",
+          "lifetimeValue",
+          "churn",
+          "engagement",
+          "preferredChannels"
+        ]
+      },
+      "ReportGenerationDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Report type",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "custom"
+            ]
+          },
+          "dateRange": {
+            "type": "object",
+            "description": "Date range for custom reports"
+          },
+          "sections": {
+            "description": "Sections to include",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "format": {
+            "type": "string",
+            "description": "Export format",
+            "enum": [
+              "pdf",
+              "excel",
+              "csv",
+              "json"
+            ]
+          },
+          "emailTo": {
+            "type": "string",
+            "description": "Email address to send report"
+          }
+        },
+        "required": [
+          "type",
+          "sections",
+          "format"
+        ]
+      },
+      "TemplateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Template ID"
+          },
+          "organizationId": {
+            "type": "string",
+            "description": "Organization ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Template name"
+          },
+          "category": {
+            "type": "string",
+            "description": "Template category",
+            "enum": [
+              "greeting",
+              "response",
+              "followup",
+              "closing",
+              "custom"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "Template content with variables"
+          },
+          "variables": {
+            "description": "Available variables",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "description": "Tags for organization",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channels": {
+            "description": "Channel applicability",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "usageCount": {
+            "type": "number",
+            "description": "Usage count"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Last used date"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Is active"
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Created by user ID"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Created date"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Updated date"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "name",
+          "category",
+          "content",
+          "variables",
+          "tags",
+          "channels",
+          "usageCount",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "TemplateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Category name"
+          },
+          "count": {
+            "type": "number",
+            "description": "Number of templates in category"
+          },
+          "mostUsed": {
+            "type": "object",
+            "description": "Most used template in category"
+          }
+        },
+        "required": [
+          "category",
+          "count"
+        ]
+      },
+      "TemplateInsightsDto": {
+        "type": "object",
+        "properties": {
+          "totalTemplates": {
+            "type": "number",
+            "description": "Total templates"
+          },
+          "activeTemplates": {
+            "type": "number",
+            "description": "Active templates"
+          },
+          "byCategory": {
+            "description": "Templates by category",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateCategoryDto"
+            }
+          },
+          "mostUsed": {
+            "description": "Most used templates",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "leastUsed": {
+            "description": "Least used templates",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "avgResponseTimeWithTemplates": {
+            "type": "number",
+            "description": "Average response time when using templates (seconds)"
+          },
+          "avgResponseTimeWithoutTemplates": {
+            "type": "number",
+            "description": "Average response time without templates (seconds)"
+          }
+        },
+        "required": [
+          "totalTemplates",
+          "activeTemplates",
+          "byCategory",
+          "mostUsed",
+          "leastUsed",
+          "avgResponseTimeWithTemplates",
+          "avgResponseTimeWithoutTemplates"
+        ]
+      },
+      "CreateTemplateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Template name"
+          },
+          "category": {
+            "type": "string",
+            "description": "Template category",
+            "enum": [
+              "greeting",
+              "response",
+              "followup",
+              "closing",
+              "custom"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "Template content with variables (e.g., {{name}}, {{date}})"
+          },
+          "tags": {
+            "description": "Tags for organization",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channels": {
+            "description": "Channel applicability",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "content"
+        ]
+      },
+      "UseTemplateDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Template ID to use"
+          },
+          "variables": {
+            "type": "object",
+            "description": "Variable values to substitute"
+          },
+          "trackUsage": {
+            "type": "boolean",
+            "description": "Track usage",
+            "default": true
+          }
+        },
+        "required": [
+          "templateId",
+          "variables",
+          "trackUsage"
+        ]
+      },
+      "TemplateResponseDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Processed template content"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Original template ID"
+          },
+          "substitutedVariables": {
+            "type": "object",
+            "description": "Variables that were substituted"
+          },
+          "missingVariables": {
+            "description": "Missing variables that need values",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "content",
+          "templateId",
+          "substitutedVariables",
+          "missingVariables"
+        ]
+      },
+      "UpdateTemplateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Template name"
+          },
+          "content": {
+            "type": "string",
+            "description": "Template content"
+          },
+          "tags": {
+            "description": "Tags",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channels": {
+            "description": "Channels",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Active status"
+          }
+        }
+      }
+    }
+  }
+}
